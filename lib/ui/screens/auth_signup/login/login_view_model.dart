@@ -5,6 +5,7 @@ import 'package:flutter_antonx_boilerplate/core/models/responses/auth_response.d
 import 'package:flutter_antonx_boilerplate/core/others/base_view_model.dart';
 import 'package:flutter_antonx_boilerplate/core/services/auth_service.dart';
 import 'package:flutter_antonx_boilerplate/locator.dart';
+// Navigation is handled in the LoginScreen; keep ViewModel focused on logic
 import 'package:logger/logger.dart';
 
 class LoginViewModel extends BaseViewModel {
@@ -19,24 +20,38 @@ class LoginViewModel extends BaseViewModel {
 
   bool passwordVisibility = true;
 
-  togglePasswordVisibility() {
+  void togglePasswordVisibility() {
     setState(ViewState.busy);
     passwordVisibility = !passwordVisibility;
     setState(ViewState.idle);
   }
 
-  requestLogin() async {
+  Future<void> requestLogin() async {
+    final email = loginBody.email?.trim() ?? '';
+    final password = loginBody.password?.trim() ?? '';
+
+    if (email.isEmpty) {
+      response = AuthResponse(false, error: 'Email is required');
+      return;
+    }
+    if (password.isEmpty) {
+      response = AuthResponse(false, error: 'Password is required');
+      return;
+    }
+
     setState(ViewState.busy);
     try {
-      response = await authService.loginWithEmailAndPassword(loginBody);
-    } catch (e, s) {
-      log.d("@LoginViewModel requestLogin Exceptions : $e");
-      log.d(s);
+      response = await authService.loginWithEmailAndPassword(
+        LoginBody(email: email, password: password),
+      );
+    } catch (e) {
+      response = AuthResponse(false, error: e.toString());
+    } finally {
+      setState(ViewState.idle);
     }
-    setState(ViewState.idle);
   }
 
-  toggleIsRememberMe() {
+  void toggleIsRememberMe() {
     debugPrint('@toggleIsRememberMe: isRememberMe: $isRememberMe');
     isRememberMe = !isRememberMe;
     notifyListeners();

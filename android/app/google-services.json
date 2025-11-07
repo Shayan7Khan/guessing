@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "497295282731",
+    "project_id": "guessify-6adb0",
+    "storage_bucket": "guessify-6adb0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:497295282731:android:95fb3cf5921025e320906e",
+        "android_client_info": {
+          "package_name": "com.example.anotnix_flutter_boilerplate"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCjfpYXbfPuWMC2z7RL7wp-781kfakMgDk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

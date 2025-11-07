@@ -21,7 +21,7 @@ Future<void> main() async {
     );
     FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
     await setupLocator(Env.production);
-    runApp(const MyApp(title: 'App Name'));
+    runApp(const MyApp(title: 'Guessify'));
   } catch (e) {
     log.e("$e");
   }

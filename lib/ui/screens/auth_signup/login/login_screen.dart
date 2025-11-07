@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_antonx_boilerplate/core/enums/view_state.dart';
 import 'package:flutter_antonx_boilerplate/ui/custom_widgets/custom_text_field.dart';
-import 'package:flutter_antonx_boilerplate/ui/screens/auth_signup/forget_password/forget_password_screen.dart';
+import 'package:flutter_antonx_boilerplate/ui/custom_widgets/rectangular_button.dart';
 import 'package:flutter_antonx_boilerplate/ui/screens/auth_signup/login/login_view_model.dart';
 import 'package:flutter_antonx_boilerplate/ui/screens/auth_signup/sign_up/sign_up_screen.dart';
+import 'package:flutter_antonx_boilerplate/ui/screens/home_screens/home_screen.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 import 'package:provider/provider.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class LoginScreen extends StatelessWidget {
   final _formKey = GlobalKey<FormState>();
@@ -93,7 +94,7 @@ class LoginScreen extends StatelessWidget {
                               child: Form(
                                 key: _formKey,
                                 child: Column(
-//                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                        //  crossAxisAlignment: CrossAxisAlignment.stretch,
                                   children: [
                                     /// Contain Facebook, google, apple sign Button
 
@@ -212,21 +213,21 @@ class LoginScreen extends StatelessWidget {
                                         //           color: Colors.white),
                                         // ),
                                         const Spacer(),
-                                        InkWell(
-                                          onTap: () {
-                                            Get.to(
-                                                const ForgetPasswordScreen());
-                                          },
-                                          child: const Text(
-                                            "Forget Password",
-                                            // style:
-                                            //     textStyleWithHacenFont.copyWith(
-                                            //   fontSize: 11,
-                                            //   decoration:
-                                            //       TextDecoration.underline,
-                                            // ),
-                                          ),
-                                        )
+                                        // InkWell(
+                                        //   onTap: () {
+                                        //     Get.to(
+                                        //         const ForgetPasswordScreen());
+                                        //   },
+                                        //   child: const Text(
+                                        //     "Forget Password",
+                                        //     // style:
+                                        //     //     textStyleWithHacenFont.copyWith(
+                                        //     //   fontSize: 11,
+                                        //     //   decoration:
+                                        //     //       TextDecoration.underline,
+                                        //     // ),
+                                        //   ),
+                                        // )
                                       ],
                                     ),
 
@@ -254,47 +255,43 @@ class LoginScreen extends StatelessWidget {
                                       ),
                                     ),
 
-//                                     Container(
-//                                       width: 147.w,
-// //                                    height: 45.h,
-//                                       padding: EdgeInsets.only(top: 100),
-//                                       child: RectangularButton(
-//                                           height: 45.h,
-//                                           radius: 14,
-//                                           text: "Login",
-//                                           onPressed: () async {
-//                                             if (_formKey.currentState!
-//                                                 .validate()) {
-//                                               _formKey.currentState!.save();
-//                                               await model.requestLogin();
-//                                               if (!model.response.success) {
-//                                                 Get.dialog(
-//                                                   AlertDialog(
-//                                                     title: Text("Failed"),
-//                                                     content: Text(
-//                                                         "${model.response.error}"),
-//                                                     actions: [
-//                                                       ElevatedButton(
-//                                                         onPressed: () {
-//                                                           Navigator.pop(
-//                                                               context);
-//                                                         },
-//                                                         child: Text("Ok"),
-//                                                       ),
-//                                                     ],
-//                                                   ),
-//                                                 );
-//                                               } else {
-//                                                 Get.offAll(AppDrawer(
-//                                                   child: RootScreen(),
-//                                                 ));
-//                                               }
-//                                             }
-// //                                        Get.offAll(AppDrawer(
-// //                                          child: RootScreen(),
-// //                                        ));
-//                                           }),
-//                                     ),
+                                    Container(
+                                      width: 300.w,
+//                                    height: 45.h,
+                                      padding: EdgeInsets.only(top: 100),
+                                      child: RectangularButton(
+                                        backgroundColor: Colors.black,
+                                          height: 45.h,
+                                          
+                                          radius: 14,
+                                          text: "Login",
+                                          onPressed: () async {
+                                            if (_formKey.currentState!
+                                                .validate()) {
+                                              _formKey.currentState!.save();
+                                              await model.requestLogin();
+                                              if (!model.response.success) {
+                                                Get.dialog(
+                                                  AlertDialog(
+                                                    title: const Text("Failed"),
+                                                    content: Text(
+                                                        "${model.response.error}"),
+                                                    actions: [
+                                                      ElevatedButton(
+                                                        onPressed: () {
+                                                          Get.back(result: context);
+                                                        },
+                                                        child: const Text("Ok"),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                );
+                                              } else {
+                                                Get.offAll(HomeScreen());
+                                              }
+                                            }
+                                          }),
+                                    ),
                                   ],
                                 ),
                               ),

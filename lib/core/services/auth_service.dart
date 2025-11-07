@@ -1,21 +1,15 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_antonx_boilerplate/core/models/body/login_body.dart';
-import 'package:flutter_antonx_boilerplate/core/models/body/reset_password_body.dart';
 import 'package:flutter_antonx_boilerplate/core/models/body/signup_body.dart';
 import 'package:flutter_antonx_boilerplate/core/models/other_models/user_profile.dart';
 import 'package:flutter_antonx_boilerplate/core/models/responses/auth_response.dart';
-import 'package:flutter_antonx_boilerplate/core/models/responses/user_profile_response.dart';
 import 'package:flutter_antonx_boilerplate/core/models/user.dart';
 import 'package:flutter_antonx_boilerplate/core/others/logger_customizations/custom_logger.dart';
-import 'package:flutter_antonx_boilerplate/core/services/database_service.dart';
-import 'package:flutter_antonx_boilerplate/core/services/mock_database_service.dart';
-import 'package:flutter_antonx_boilerplate/core/services/device_info_service.dart';
-import 'package:flutter_antonx_boilerplate/core/services/local_storage_service.dart';
-import 'package:flutter_antonx_boilerplate/core/services/notifications_service.dart';
-import 'package:flutter_antonx_boilerplate/locator.dart';
-import 'package:flutter_antonx_boilerplate/ui/custom_widgets/dialogs/auth_dialog.dart';
-import 'package:get/get.dart';
+// import 'package:flutter_antonx_boilerplate/core/services/database_service.dart';
+// import 'package:flutter_antonx_boilerplate/core/services/device_info_service.dart';
+// import 'package:flutter_antonx_boilerplate/core/services/mock_database_service.dart';
+// import 'package:flutter_antonx_boilerplate/locator.dart';
 import 'package:logger/logger.dart';
-import 'dart:convert';
 
 ///
 /// [AuthService] class contains all authentication related logic with following
@@ -36,151 +30,103 @@ import 'dart:convert';
 ///
 
 class AuthService {
+  final FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
   late bool isLogin;
-  final _localStorageService = locator<LocalStorageService>();
-  final _dbService = locator<DatabaseService>();
-  final _mockDbService = locator<MockDatabaseService>();
+  // final _dbService = locator<DatabaseService>();
+  // final _mockDbService = locator<MockDatabaseService>();
   UserProfile? userProfile;
-  User? currentUser;
+  CurrentUser? currentUser;
   String? fcmToken;
   static final Logger log = CustomLogger(className: 'AuthService');
 
-  ///
-  /// [doSetup] Function does the following things:
-  ///   1) Checks if the user is logged then:
-  ///       a) Get the user profile data
-  ///       b) Updates the user FCM Token
-  ///
-  doSetup() async {
-    isLogin =
-        _localStorageService.isLoggedIn &&
-        _localStorageService.accessToken != null;
-    if (isLogin) {
-      log.d('User is already logged-in');
-      await _loadUserFromStorage();
-      await _getUserProfile();
-      await _updateFcmToken();
-    } else {
-      log.d('@doSetup: User is not logged-in');
-    }
-  }
+  //ye function check kr raha k user logged in ha ya nai.....
+  Future<void> doSetup() async {
+    log.d('Setting up authentication...');
 
-  _loadUserFromStorage() async {
-    final userDataString = _localStorageService.userData;
-    if (userDataString != null) {
-      try {
-        final userData = jsonDecode(userDataString);
-        currentUser = User.fromJson(userData);
-        log.d('Loaded user from storage: ${currentUser?.email}');
-      } catch (e) {
-        log.e('Error loading user from storage: $e');
+    _firebaseAuth.authStateChanges().listen((User? firebaseUser) {
+      if (firebaseUser != null) {
+        currentUser = CurrentUser(
+          id: firebaseUser.uid,
+          email: firebaseUser.email,
+          name: firebaseUser.displayName,
+        );
+        isLogin = true;
+        log.d('User is logged in: ${firebaseUser.email}');
+      } else {
+        firebaseUser = null;
+        isLogin = false;
+        log.d('User is not logged in');
       }
-    }
+    });
   }
 
-  _getUserProfile() async {
-    UserProfileResponse response = await _dbService.getUserProfile();
-    if (response.success) {
-      userProfile = response.profile;
-      log.d('Got User Data: ${userProfile?.toJson()}');
-    } else {
-      Get.dialog(AuthDialog(title: 'Title', message: response.error!));
-    }
-  }
-
-  ///
-  /// Updating FCM Token here...
-  ///
-  _updateFcmToken() async {
+  //fucntion to sign in user
+  Future<AuthResponse> signupWithEmailAndPassword(SignUpBody body) async {
     try {
-      final fcmToken = await locator<NotificationsService>().getFcmToken();
-      final deviceId = await DeviceInfoService().getDeviceId();
-      final response = await _mockDbService.updateFcmToken(deviceId, fcmToken!);
-      if (response) {
-        userProfile?.fcmToken = fcmToken;
-      }
-    } catch (e) {
-      log.e('Error updating FCM token: $e');
-    }
-  }
-
-  signupWithEmailAndPassword(SignUpBody body) async {
-    late AuthResponse response;
-    // Use mock service for demo
-    response = await _mockDbService.createAccount(body);
-    if (response.success) {
-      // Create user object from signup data
-      currentUser = User(
-        email: body.email,
-        name: body.name,
-        phone: body.phone,
-        createdAt: DateTime.now(),
+      log.d('Attempting signup for: ${body.email}');
+      final credentials = await _firebaseAuth.createUserWithEmailAndPassword(
+        email: body.email!,
+        password: body.password!,
       );
 
-      // Save user data to local storage
-      _localStorageService.userData = jsonEncode(currentUser!.toJson());
-      _localStorageService.accessToken = response.accessToken;
-      _localStorageService.isLoggedIn = true;
-      isLogin = true;
+      if (credentials.user != null) {
+        currentUser = CurrentUser(
+          id: credentials.user!.uid,
+          email: credentials.user!.email,
+          name: credentials.user!.displayName,
+        );
 
-      userProfile = UserProfile.fromJson(body.toJson());
-      await _updateFcmToken();
-
-      log.d('User signed up successfully: ${currentUser?.email}');
+        isLogin = true;
+        log.d('User signed up successfully: ${body.email}');
+      }
+      return AuthResponse(true);
+    } on FirebaseAuthException catch (e) {
+      log.e('Firebase signup error: ${e.code} - ${e.message}');
+      return AuthResponse(false, error: (e));
+    } catch (e) {
+      log.e('Signup error: $e');
+      return AuthResponse(false, error: 'Signup failed. Please try again.');
     }
-    return response;
   }
 
-  loginWithEmailAndPassword(LoginBody body) async {
-    late AuthResponse response;
-    // Use mock service for demo
-    response = await _mockDbService.loginWithEmailAndPassword(body);
-    if (response.success) {
-      // Load user data from mock service
-      final userData = await _mockDbService.getUserProfile();
-      currentUser = User.fromJson(userData);
-
-      _localStorageService.userData = jsonEncode(currentUser!.toJson());
-      _localStorageService.accessToken = response.accessToken;
-      _localStorageService.isLoggedIn = true;
-      isLogin = true;
-
-      await _updateFcmToken();
-
-      log.d('User logged in successfully: ${body.email}');
+  //function to login user
+  Future<AuthResponse> loginWithEmailAndPassword(LoginBody body) async {
+    try {
+      log.d('Attempting to login...');
+      final loginCredentials = await _firebaseAuth.signInWithEmailAndPassword(
+        email: body.email!,
+        password: body.password!,
+      );
+      if (loginCredentials.user != null) {
+        currentUser = CurrentUser(
+          id: loginCredentials.user!.uid,
+          email: loginCredentials.user!.email,
+          name: loginCredentials.user!.displayName,
+        );
+      }
+      return AuthResponse(true);
+    } on FirebaseAuthException catch (e) {
+      log.d('Firebase login error: ${e.code} - ${e.message}');
+      return AuthResponse(false, error: (e));
+    } catch (e) {
+      log.d('Login error: $e');
+      return AuthResponse(false, error: 'Login failed. Please try again.');
     }
-    return response;
   }
 
-  resetPassword(ResetPasswordBody body) async {
-    final AuthResponse response = await _mockDbService.resetPassword(body);
-    if (response.success) {
-      _localStorageService.accessToken = response.accessToken;
-    }
-    return response;
-  }
-
-  signupWithApple() {}
-
-  signupWithGmail() {}
-
-  signupWithFacebook() {}
-
-  logout() async {
+  //function to logout user
+  Future<void> logout() async {
+    log.d('Logging out..');
     isLogin = false;
     userProfile = null;
     currentUser = null;
 
     try {
-      // Clear FCM token from server
-      final deviceId = await DeviceInfoService().getDeviceId();
-      await _mockDbService.clearFcmToken(deviceId);
+      await _firebaseAuth.signOut();
+      log.d('LoggedOut Successfully');
     } catch (e) {
       log.e('Error clearing FCM token: $e');
     }
-
-    // Clear all local storage
-    _localStorageService.clearUserData();
 
     log.d('User logged out successfully');
   }

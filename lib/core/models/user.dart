@@ -1,4 +1,4 @@
-class User {
+class CurrentUser {
   String? id;
   String? email;
   String? name;
@@ -7,7 +7,7 @@ class User {
   DateTime? createdAt;
   DateTime? updatedAt;
 
-  User({
+  CurrentUser({
     this.id,
     this.email,
     this.name,
@@ -17,7 +17,7 @@ class User {
     this.updatedAt,
   });
 
-  User.fromJson(Map<String, dynamic> json) {
+  CurrentUser.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     email = json['email'];
     name = json['name'];

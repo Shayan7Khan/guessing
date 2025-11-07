@@ -6,7 +6,7 @@ import 'package:flutter_antonx_boilerplate/core/others/base_view_model.dart';
 import 'package:flutter_antonx_boilerplate/core/services/auth_service.dart';
 import 'package:flutter_antonx_boilerplate/core/services/file_picker_service.dart';
 import 'package:flutter_antonx_boilerplate/ui/custom_widgets/dialogs/auth_dialog.dart';
-import 'package:flutter_antonx_boilerplate/ui/screens/root/root_screen.dart';
+import 'package:flutter_antonx_boilerplate/ui/screens/home_screens/home_screen.dart';
 import 'package:get/get.dart';
 
 import '../../../../locator.dart';
@@ -43,7 +43,7 @@ class SignUpViewModel extends BaseViewModel {
     if (!response.success) {
       Get.dialog(const AuthDialog(title: 'Title', message: 'Message here...'));
     } else {
-      Get.offAll(const RootScreen());
+      Get.offAll(const HomeScreen());
     }
     setState(ViewState.idle);
   }
